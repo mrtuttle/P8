@@ -423,7 +423,8 @@ state.p.scale=2;
 const ui={playing:false,step:0,pend:null,kbBase:48,scale:1};
 let firstRun=true;
 try{const sv=JSON.parse(localStorage.getItem('p8-v1')||'null');if(sv){firstRun=false;Object.assign(state.p,sv.p||{});state.cables=sv.cables||[];state.zoom=sv.zoom||1;state.kb=sv.kb!==false;Object.assign(state.midi,sv.midi||{});}}catch(e){}
-let saveT=0;function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('p8-v1',JSON.stringify(state));}catch(e){}},400);}
+let saveT=0;let saveWarn=false;
+function saveSoon(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem('p8-v1',JSON.stringify(state));saveWarn=false;}catch(e){if(!saveWarn){saveWarn=true;lcd('Salvataggio automatico non riuscito: memoria del browser piena o bloccata. Esporta la sessione per non perdere il lavoro');}}},400);}
 
 /* ---------- audio ---------- */
 let ctx=null,send=()=>{},engineMode='';
@@ -434,7 +435,7 @@ async function startAudio(){
   let ok=false;
   if(ctx.audioWorklet&&window.AudioWorkletNode){
     try{
-      const src=makeEngine.toString()+"\nconst Engine=makeEngine();\nclass P extends AudioWorkletProcessor{constructor(){super();this.e=new Engine(sampleRate);this.e.post=m=>this.port.postMessage(m);this.port.onmessage=ev=>this.e.handle(ev.data);}process(i,o){const c=o[0];this.e.process(c[0],c[1],c[0].length);return true;}}\nregisterProcessor('p8',P);";
+      const src=makeEngine.toString()+"\nconst Engine=makeEngine();\nclass P extends AudioWorkletProcessor{constructor(){super();this.e=new Engine(sampleRate);this.e.post=m=>this.port.postMessage(m);this.port.onmessage=ev=>this.e.handle(ev.data);}process(i,o){const c=o[0],L=c[0],R=c[1],n=L.length;try{this.e.process(L,R,n);}catch(e){L.fill(0);R.fill(0);if(!(this.et>currentTime-2)){this.et=currentTime;this.port.postMessage({t:'err',m:String(e&&e.message||e)});}return true;}for(let k=0;k<n;k++){const a=L[k],b=R[k];if(!(a-a===0&&b-b===0)){L.fill(0);R.fill(0);if(!(this.bt>currentTime-2)){this.bt=currentTime;this.port.postMessage({t:'bad'});}break;}}return true;}}\nregisterProcessor('p8',P);";
       try{await ctx.audioWorklet.addModule(URL.createObjectURL(new Blob([src],{type:'application/javascript'})));}
       catch(e1){await ctx.audioWorklet.addModule('data:application/javascript;base64,'+btoa(unescape(encodeURIComponent(src))));}
       const node=new AudioWorkletNode(ctx,'p8',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]});
@@ -442,7 +443,7 @@ async function startAudio(){
     }catch(err){console.warn('worklet fallback',err);}
   }
   if(!ok){const Engine=makeEngine();const eng=new Engine(ctx.sampleRate);eng.post=onEngine;const sp=ctx.createScriptProcessor(1024,1,2);
-    sp.onaudioprocess=ev=>{const b=ev.outputBuffer;eng.process(b.getChannelData(0),b.getChannelData(1),b.length);};send=m=>eng.handle(m);connectOut(sp);engineMode='ScriptProcessor';}
+    let spErr=0;sp.onaudioprocess=ev=>{const b=ev.outputBuffer,L=b.getChannelData(0),R=b.getChannelData(1);try{eng.process(L,R,b.length);}catch(e){L.fill(0);R.fill(0);const t=performance.now();if(t-spErr>2000){spErr=t;onEngine({t:'err',m:String(e&&e.message||e)});}return;}for(let k=0;k<b.length;k++){if(!(L[k]-L[k]===0&&R[k]-R[k]===0)){L.fill(0);R.fill(0);const t=performance.now();if(t-spErr>2000){spErr=t;onEngine({t:'bad'});}break;}}};send=m=>eng.handle(m);connectOut(sp);engineMode='ScriptProcessor';}
   try{await ctx.resume();}catch(e){}
   pushAll();updPwr();initMidi();bridgeReady();lcd('Audio attivo · '+engineMode+' · '+ctx.sampleRate+' Hz');
 }
@@ -451,6 +452,8 @@ function updPwr(){const on=!!ctx&&ctx.state==='running';$('pwrBtn').classList.to
 const wakeAudio=()=>{if(ctx&&ctx.state!=='running')ctx.resume().then(updPwr).catch(()=>{});};['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,wakeAudio,true));
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx&&ctx.state!=='running')ctx.resume().then(updPwr).catch(()=>{});});
 function onEngine(m){
+  if(m.t==='err'){console.error('P-8 · errore nel motore audio:',m.m);lcd('Errore nel motore audio: '+m.m);return;}
+  if(m.t==='bad'){lcd('Valore non valido in uscita: audio azzerato e voci reimpostate');send({t:'panic'});return;}
   if(m.t==='st'){ui.step=m.i;renderSeq();}
   else if(m.t==='pl'){ui.playing=m.v;renderSeq();}
   else if(m.t==='nout'){const ch=(state.midi.ch-1)&15,on=[0x90|ch,m.n,m.v],off=[0x80|ch,m.n,0];if(state.midi.notes&&midiOut){midiSend(on);setTimeout(()=>midiSend(off),60);}if(bridge.notes){bridgeOut(on,false);setTimeout(()=>bridgeOut(off,false),60);}}
@@ -1341,7 +1344,7 @@ const I18N=[
 ['Fine modifica step','Step edit finished'],['HOLD tasti rilasciato','Key HOLD released'],['HOLD rilasciato','HOLD released'],['HOLD: le note restano tenute','HOLD: notes stay held'],['HOLD: step corrente tenuto','HOLD: current step held'],
 ['Importati ','Imported '],
 ['Impossibile ripristinare: memoria del browser piena o bloccata','Cannot restore: browser storage is full or blocked'],
-['Impossibile salvare: memoria del browser piena o bloccata','Cannot save: browser storage is full or blocked'],
+['Impossibile salvare: memoria del browser piena o bloccata','Cannot save: browser storage is full or blocked'],['Salvataggio automatico non riuscito: memoria del browser piena o bloccata. Esporta la sessione per non perdere il lavoro','Autosave failed: browser storage is full or blocked. Export the session so you do not lose your work'],['Errore nel motore audio: ','Audio engine error: '],['Valore non valido in uscita: audio azzerato e voci reimpostate','Invalid value at the output: audio muted and voices reset'],
 ['In ARP il sequencer parte tenendo premute le note','In ARP the sequencer starts when you hold notes'],
 ['In play si modificano gate, pausa, accento, ratchet e glide: la nota solo a sequencer fermo','While playing you can edit gate, rest, accent, ratchet and glide: the note only with the sequencer stopped'],
 ['Ingresso ','Input '],['Uscita ','Output '],['Lo step ','Step '],['MIDI IN sul canale ','MIDI IN on channel '],

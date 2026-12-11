@@ -1,134 +1,79 @@
-# Banco · S-3340 + P-8
-
-*Two semi-modular synths in your browser, patchable with cables like on a real desk: a Crave-style synth and an Edge-style drum synth, with a Eurorack case, effects, mixer, MIDI and recording. Free, works offline.*
+# P-8 · Semi-modular Percussion Synth Simulator
 
 *English · [Italiano](README.it.md)*
 
-> **Preview.** The Bench is in development: this version already includes both complete instruments (also in two copies), cables between them, the Eurorack case with the CLOCK, the mixer with sends and returns, the keyboard, scenes, undo/redo and nine effects (FILTER, DELAY, REVERB, OVERDRIVE, COMPRESSOR, EQ, CHORUS, FLANGER, PHASER), MIDI and recording.
+A browser simulator of a semi-modular percussion synthesizer laid out like the Behringer Edge: two oscillators, ladder filter, three decay envelopes, 8-step sequencer and patch bay. It runs on computers, tablets and phones, and also **offline** as an installed app.
 
-**Banco** (Italian for *bench*, as in a workbench) is a virtual modular synth setup that runs in a web browser, with nothing to install. It is for people who own a Crave or an Edge and want to try patches before touching the real cables, for people deciding whether to buy one, and for anyone who wants to learn modular synthesis by doing: a built-in guide with **Try** buttons sets each example up on the bench.
+> Unofficial project, not affiliated with Behringer / Music Tribe. "Behringer" and "Edge" are trademarks of their respective owners and are mentioned only to describe the instrument the layout is based on. Graphics, code and sounds are original.
 
-The Bench puts the two simulators **S-3340** (layout inspired by the Behringer Crave) and **P-8** (layout inspired by the Behringer Edge) on the same table and plays them together, in time, with cables running from one instrument to the other as on a real desk. The panels are the same as in the standalone apps, with all their functions.
+> The interface is in English, with an **IT** button in the header to switch to Italian (the choice is remembered). Panel labels use the same names as the hardware.
 
-> Unofficial project with no connection to Behringer / Music Tribe. "Behringer", "Crave" and "Edge" are trademarks of their respective owners and are mentioned only to describe the instruments the layouts are inspired by. Graphics, code and sounds are original.
+## Features
 
-## What it includes
-
-- **Complete S-3340 and P-8**: oscillators, filters, envelopes, sequencers, arpeggiator, Poly Chain, presets and patterns, as in the standalone apps.
-- **Modules**: with **+ MODULE** you add an instrument (up to two copies of each, each with its own sounds and patterns) or a module for the case. Every module has in its header the ⠿ handle to move it, **?** for help and **×** to remove it (with confirmation; its cables are unplugged). Instruments can be collapsed with **▴** to a strip with all their jacks, still patchable.
-- **Eurorack case (84 HP)**: small modules sit in a case, side by side, with the free space shown; reorder them by dragging ⠿.
-- **CLOCK**: an 8 HP module with TEMPO and SWING that keeps the instruments in time without cables, and six patchable outputs (RUN, RESET, 1/4, 1/8, 1/16, 24 PPQN). It can be removed: the instruments then run on their internal tempo and sync only through cables.
-- **Cables between instruments**: any output into any input, also from one instrument to the other. Audio passes too: for example the S-3340 oscillator can feed the P-8 EXT AUDIO. Cables are coloured by signal type: red-orange audio, teal CV, yellow gate/trigger, violet clock.
-- **Effects in the case**: **FILTER** (12 dB multimode with LP, BP and HP outputs at once, resonance up to self-oscillation, 1 V/octave CV with ± CV AMT, DRIVE), **DELAY** (free from 10 ms to 2 s or in tempo with divisions 1/16 … 1/2, follows the CLOCK or a cable in CLOCK, FEEDBACK, TONE, MIX, MONO or PING-PONG, TIME CV) and **REVERB** (stereo, SIZE, DAMP, PRE-DELAY, MIX, FREEZE by button or gate). Patch them inline, for example instrument → FILTER → mixer, or on a send. When you add a DELAY or a REVERB the bench asks whether to connect it to send A or B: if you choose a send it places the three cables, sets MIX to 100 % and, if no channel was using it, raises that send to 30 % on the channels with an instrument. The number of copies is set by the free space in the case.
-- **More effects**: **OVERDRIVE** (6 HP: DRIVE up to +40 dB with CV, SOFT or HARD clip, TONE, LEVEL), **COMPRESSOR** (stereo: THRESH, RATIO, ATTACK, RELEASE, MAKEUP, parallel MIX, GR meter, **SIDECHAIN** input for kick-driven pumping and GR OUT as CV), **EQ** (three bands ±15 dB, mid bell from 200 Hz to 8 kHz with FREQ CV at 1 V/octave), **CHORUS**, **FLANGER** (with positive or negative FEEDBACK and MANUAL CV) and **PHASER** (4 or 8 stages). All stereo except OVERDRIVE; an empty IN R takes IN L. The case is 84 HP: all nine effects together do not fit, so as in a real case you choose.
-- **Side column** (collapse it with «Collapse ▸»; on narrow screens it opens as a drawer with «◂ PANEL»):
-  - **Selected cable**: tap a cable in the middle to see where it goes, what signal it carries and what it does, with a button to unplug it.
-  - **Quick connections**: ready-made recipes to connect with one tap (and unplug with another). Between instruments: the S-3340 plays the P-8, the P-8 envelope on the S-3340 filter, the S-3340 VCO into the P-8, the P-8 in eighths, the same melody on both instruments. With effects: reverb on send A, delay on send B, kick-driven pumping, filter following the keyboard. If a needed effect is missing, they add it to the case.
-  - **Signal types**: the legend of the cable colours.
-- **MIXER**: four channels with level, pan, two sends (SEND A and SEND B, post-level), mute (M) and solo (S); SEND A/B outputs and stereo RETURN A/B inputs (L and R, with a return level), and a master with limiter. Instruments arrive already connected to the first free channels; a cable in the input replaces them. M and S are also in each instrument's header.
-- **KEYBOARD**: a module like the others, on screen and on the computer keys. It plays the instrument you choose and has **CV** (1 V/octave), **GATE** and **VEL** outputs to patch with cables. With 📌 it stays pinned at the top while you scroll; without it, it is a row you move wherever you like. If you remove it, the computer keys keep playing.
+- **Two oscillators** (pulse / triangle), ±5 octaves each, with FM from OSC 1 to OSC 2 and **hard sync**.
+- **Noise** white or pink, with external audio input.
+- **4-pole ladder filter**: low-pass and high-pass, 20 Hz – 20 kHz, resonance up to self-oscillation (808-style kicks).
+- **Three decay envelopes** (pitch, filter, VCA) with bipolar amounts; VCA attack FAST about 1 ms, SLOW 100 ms.
+- **8-step sequencer** with PITCH and VELOCITY rows (0–5 V), tempo from 10 to 10,000 BPM: above roughly 2,000 BPM it becomes an audible oscillator.
+- **SEQ PITCH MOD** to OSC 1 & 2, off, or OSC 2 only.
+- **Clock** internal, external (ADV/CLOCK) or MIDI, with divisions from 1/4 to 1/32T (SCALE).
+- **Full patch bay** with internal connections: a cable in an input jack replaces or adds to the internal signal, as described in the in-app guide.
+- **MIDI** in/out via Web MIDI (channel, THRU, notes; receives and sends MIDI clock with start/stop).
+- **On-screen keyboard** and computer keyboard (A W S E D F …, Z/X for octave, space = PLAY).
+- **Effects pedalboard** (FX button, below the keyboard): the nine effect types found in Vital — overdrive, compressor, filter (LP/BP/HP with LFO, free or synced), EQ, chorus, flanger, phaser, delay (free or synced to the sequencer tempo) and reverb. Add the ones you want from the «＋ Add effect» menu, remove them with ×, reorder by dragging the name or with ◀ ▶; each pedal has its own footswitch and LED; settings and order are remembered.
+- **16 factory presets** (kick, snare, hi-hats, toms, FM cowbell, acid bass, drone and example patches) and **user presets**, with export and import of the **whole session**.
 
 ## Quick start
 
-On first launch a short seven-step tour shows the areas of the bench (you can skip it). The **?** button in the bar opens the guide in chapters: each has a **Try** button that sets the example up on the bench, and ↶ takes you back.
+1. Open the page and tap **▶ Switch on** (browsers only enable audio after a tap).
+2. Pick a sound from the **PRESET** menu and press **PLAY/STOP**.
+3. **TRIGGER** plays the current step without advancing; **ADVANCE** moves to the next step without playing.
+4. To patch a cable, tap an **output** and then an **input**. Tapping an input that is already patched removes the cable.
+5. The **?** button opens the full guide.
 
+- To turn a knob, hold the button (or your finger) on it and drag up/down or left/right; let go to release it. On a computer: **Shift** while dragging for fine steps, the mouse wheel also works, and a double-click returns the knob to its default value.
 
-1. Open the page and tap **⏻ AUDIO** (or anywhere on the bench): browsers enable audio only after a tap.
-2. Press **▶ PLAY** in the top bar: S-3340 and P-8 start together, in time with the CLOCK.
-3. Change the tempo with **TEMPO** (− / +, or drag the number up or down).
-4. To connect a cable tap an **output** and then an **input**, also on another instrument, or drag from one jack to the other (the page scrolls by itself near the edges). Tapping a connected input unplugs the cable.
+## MIDI controller and recording
 
-- While you choose an output, the inputs of the same signal type light up.
-- **CABLES: Visible / Faded / Hidden** helps you reach the knobs under the cables; **UNPLUG ALL** removes every cable.
-- To turn a knob, hold the button (or your finger) on it and drag up/down or left/right; let go to release it. On a computer: **Shift** for fine steps, the mouse wheel, double-click for the default value. Case and mixer knobs show their value next to them while you turn them; on touch, holding your finger still for half a second before moving makes the adjustment fine; after touching one, the computer's arrow keys adjust it.
-- The meter next to UNPLUG ALL shows the output level; long messages scroll slowly so they can be read in full.
+- **MIDI LEARN** (computer, Chrome or Edge): open **MIDI**, press *Assign knobs and switches (MIDI LEARN)*, click a knob, switch, pedal knob, footswitch or SYNC, then move a knob/fader or press a button on your controller. Purple badges show the assigned CC or note. *Remove assignment* frees the selected control, *Clear all* removes every assignment, Esc or *Done* exits. Assignments are saved in the browser automatically; *Export/Import assignments* in the MIDI window saves them to a .json file, and *Export session* includes them together with the effects.
+- Knobs and faders set the value directly; buttons (momentary or toggle, CC or note) flip switches and pedals on/off.
+- If your controller has several modes, choose its user/custom mode, where knobs send standard CC messages; modes made for a specific DAW may send nothing usable.
+- The **MIDI MONITOR** in the MIDI window shows the connected ports and the last messages received: use it to check that your controller is sending.
+- **● REC** (or the **R** key) records the final output, effects included, and saves it as a WAV file. Files go to the Downloads folder; in Chrome and Edge on a computer the **📁** button next to REC lets you choose another folder, where recordings are then saved automatically (click 📁 again to change it or go back to Downloads).
 
-## Tempo and sync
+## Presets and sessions
 
-Each instrument has a **CLOCK** choice in its header:
+From the **PRESET** menu:
 
-| Choice | Where it takes the tempo from |
+| Menu item | What it does |
 |---|---|
-| Bench | From the bench CLOCK, without cables: PLAY starts them together |
-| Internal | From its own TEMPO knob (the only choice when there is no CLOCK) |
+| ＋ Save current sound… | Saves knobs, switches, cables and the 8-step sequence under a name (also with the SAVE button) |
+| ★ name | Recalls one of your presets |
+| ✕ Delete «name» | Deletes the loaded preset |
+| ⇩ Export session… | Saves a session file named with date and time (e.g. `P8-session-2026-11-22-2135.json`). In Chrome and Edge on a computer the system *Save as* window lets you choose folder and name; elsewhere you can edit the name and the file goes to Downloads. A window lets you choose what to include (everything by default): user presets, current sound with sequence, tempo and scale, effects, MIDI assignments. Importing restores only the parts contained in the file |
+| ⇧ Import session or presets | Adds the presets in the file and, if you confirm, restores the session |
 
-- **The cable wins by itself**: a cable in the instrument's clock input (TEMPO on the S-3340, ADV/CLK on the P-8) makes it follow that cable; unplugging it goes back to the previous choice. The header shows «cable · automatic».
-- On the P-8 the panel **CLOCK** switch changes the same choice (MIDI = Bench, INT/EXT = Internal). On the S-3340, settings page 3, **CLOCK TYPE**, does it (1 or 4 = Internal, 5 = Bench).
-- The P-8 **SCALE** knob divides the bench clock as on the Edge with MIDI clock; with a cable in ADV/CLK each pulse is one step, as on the real instrument.
-- **Example**: S-3340 on Internal, ASSIGN output set to clock (settings, page 2, value 2), cable **ASSIGN → P-8 ADV/CLK**: the P-8 follows the S-3340 tempo and swing. Values 3 and 4 make it run at half or a quarter speed.
-- PLAY and STOP in the bar drive all instruments. While the bench is running, each instrument's PLAY/STOP is independent: it stops at once and comes back in at the start of the next bar; while it waits, its PLAY blinks.
+Everything is stored in the browser. On iPhone and iPad the installed app has its own memory, separate from Safari: use Export and Import to move between them.
 
-## Keyboard and computer keys
+## Installing the app and offline use
 
-The keyboard sits at the top, under the bar, pinned with **📌**: tapping it makes the keyboard a bench row you move with ⠿, for example right above the instrument you play. **PLAYS** chooses the instrument (with two copies: #1 and #2), **All** or **Jacks only**: then the notes come out only from the CV, GATE and VEL jacks. Example: CV → OSC CV and GATE → ENV GATE of the S-3340, or CV → OSC1 CV and GATE → TRIGGER of the P-8 (0 V = middle C, C4; with several keys held the last one wins). Notes enter the panel as from its own keyboard, so step programming, recording and the arpeggiator work too. **▴** reduces it to a single row when you need space. **×** removes it (the computer keys keep playing the chosen instrument); add it back with + MODULE.
+The simulator is a PWA: after the first visit it also works without a connection.
 
-| Keys | Function |
-|---|---|
-| A W S E D F T G Y H U J K … | Notes |
-| Z / X | Octave down / up (in the S-3340 settings: previous / next page) |
-| Shift | S-3340 SHIFT, while held |
-| Q | S-3340 HOLD/REST, while held |
-| Shift or Q + A … K | S-3340 pads 1–8 (W E T Y U: the dark pads). Example: Shift + Q + K = SHIFT + HOLD/REST + pad 8, opens and closes the settings |
-| Space | PLAY / STOP of the whole bench |
+- **iPhone / iPad (Safari)**: open the page, tap Share → **Add to Home Screen**.
+- **Android (Chrome)**: menu ⋮ → **Install app**.
+- **Computer (Chrome or Edge)**: click the install icon at the right of the address bar, or menu ⋮ → **Install**. The app opens in its own window.
 
-In the S-3340 settings and in pattern and bank selection, keys A … K press the pads even without Shift, as on the instrument. The **SETTINGS** button next to SAVE on the S-3340 panel enters and leaves them with one tap.
-
-## Scenes, instrument states, undo
-
-- **SCENES** (in the bar) opens two tabs.
-  - **Whole bench**: saves a *scene*, a snapshot of the whole bench (modules and their order, cables, CLOCK, mixer, keyboard and the full state of each instrument: sound, 64 patterns, settings). Scenes have a name and can be recalled, overwritten, renamed, deleted, exported to a file and imported.
-  - **Instruments**: saves the state of **one** instrument (choose what: sound, patterns, settings) and loads it on that one or on another copy of the same type. The **💾** button in each instrument's header opens this tab directly.
-- Instrument files use the same format as *Export session* in the S-3340 and P-8 apps: a file exported from the standalone app imports on the bench instrument, and vice versa.
-- **↶ ↷** (or Ctrl/Cmd+Z and Ctrl/Cmd+Shift+Z or Ctrl+Y) undo and redo the last 50 changes: panel knobs and switches, patterns, cables, modules, mixer, clock, recalled scenes and states. Notes and PLAY/STOP do not count as changes. The list starts over when the page is reloaded.
-- Scenes and saved states stay in the browser; to be safe, or to move them to another computer, export them to a file.
-- User presets (PRESET menu) stay separate for each copy, like two distinct instruments.
-
-## MIDI
-
-Press **MIDI** in the bar (Chrome or Edge; the button flashes when messages arrive).
-
-- **Ports**: the input (one or all) and the output for clock.
-- **Channels**: each instrument listens to its own channel. New copies take the first free channel by themselves (1, 2, 3…). You can also put the **bench keyboard** on a channel: it plays like the on-screen keys (CV/GATE/VEL outputs and the instruments chosen in PLAYS).
-- **Clock**: the bench CLOCK can follow incoming MIDI clock (the tempo is measured, START and STOP come from the external sequencer) and can send clock, START and STOP to the output.
-- **MIDI LEARN**: touch a knob on a panel, on the mixer, on an effect, on the CLOCK, or PLAY, then move a control on your controller. Each CC controls one thing only: if you map it again, it leaves the old one. **Remove mapping** frees the touched control, **Done** or Esc closes. CC labels appear on mapped controls while in LEARN.
-- Channels and mappings are saved in scenes and follow undo/redo; with **Export…/Import…** you take them to another bench. Ports stay tied to the computer.
-- Inside claude.ai the browser may block MIDI: use the offline version in Chrome or Edge.
-
-## Recording
-
-**● REC** starts and stops recording; **▾** opens the options.
-
-- **32-bit float WAV** files: peaks above 0 dB are not clipped, you fix the level afterwards.
-- On request, together with the output, the **4 mixer tracks** (one per channel, mono, after the fader and before pan and MASTER), sample-aligned: import them into your recording software one under the other. Silent tracks are not saved.
-- On a computer (Chrome or Edge) you can choose a **folder**: with tracks, the files go into a subfolder named with date and time. Otherwise they go to Downloads.
-- Inside claude.ai only the output is recorded, as WebM.
-
-## Saving
-
-The Bench remembers modules and their order, collapsed instruments, cables, tempo, swing, mixer, clock and keyboard choices by itself. Sounds, patterns and presets of the two panels are saved separately from those of the standalone apps: opening the Bench does not change the S-3340 and P-8 apps. Only the language (IT/EN) is shared.
-
-## Using it on a computer, online and offline
-
-- **On a computer, without installing anything**: open the `index.html` file with a double-click, preferably in Chrome or Edge. It also works without a connection. If another browser does not start the panels, use the online page.
-- **As an installed app**: from the online page, iPhone/iPad (Safari) Share → **Add to Home Screen**; Android (Chrome) menu ⋮ → **Install app**; computer (Chrome or Edge) install icon in the address bar. After the first opening it also works offline; a new version is downloaded by itself the next time you open the app with a connection.
-
-## Not yet in this preview
-
-- A layout dedicated to iPad and phone: it works, but it is still the computer layout.
+When a new version is available, it is downloaded automatically the next time you open the app while online.
 
 ## Compatibility
 
-- Audio: recent Chrome, Edge, Firefox, Safari (AudioWorklet, with automatic fallback if unavailable).
-- A wide screen is recommended: the two complete panels are stacked and you scroll vertically.
+- Audio: recent Chrome, Edge, Firefox and Safari (AudioWorklet, with an automatic fallback when unavailable).
+- MIDI: Chrome and Edge on computers and Android. Safari and every browser on iPhone/iPad do not support Web MIDI.
 
 ## Related projects
 
-The two instruments are also available as standalone apps, each in its own repository:
-
-- **[S-3340](https://github.com/mrtuttle/S3340)**: semi-modular synth (Crave-style layout).
-- **[P-8](https://github.com/mrtuttle/P8)**: semi-modular percussion synth (Edge-style layout).
-
-Sounds and sessions exported from the standalone apps load into the Bench, and the other way round.
+- **[S-3340](https://github.com/mrtuttle/S3340)**: the companion semi-modular synth (Crave-style layout).
+- **[Banco](https://github.com/mrtuttle/banco-synth)**: S-3340 and P-8 on the same bench, patchable with cables, with Eurorack case, effects, mixer, MIDI and recording. Sessions exported from this app load into the Bench.
 
 ## Credits
 
